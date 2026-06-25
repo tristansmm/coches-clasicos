@@ -1,0 +1,131 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Car {
+  id             Int                  @id @default(autoincrement())
+  brand          String
+  model          String
+  year           Int
+  licensePlate   String?
+  previousPlates Json                 @default("[]")
+  vin            String?
+  color          String?
+  bodyType       String?
+  engineCC       Int?
+  power          String?
+  fuelType       String?
+  seats          Int?
+  description    String?              @db.Text
+  status         String               @default("active") // active, restoration, stored
+  estimatedValue Float?
+  currentKm      Int?
+  oilIntervalKm  Int?
+  oilIntervalMonths Int?
+  insuranceDueDate DateTime?
+  taxDueDate     DateTime?
+  documents      CarDocument[]
+  photos         CarPhoto[]
+  maintenance    MaintenanceRecord[]
+  events         EventCar[]
+  alerts         Alert[]
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+}
+
+model CarPhoto {
+  id        Int      @id @default(autoincrement())
+  carId     Int
+  url       String
+  caption   String?
+  isPrimary Boolean  @default(false)
+  createdAt DateTime @default(now())
+  car       Car      @relation(fields: [carId], references: [id], onDelete: Cascade)
+}
+
+model CarDocument {
+  id        Int      @id @default(autoincrement())
+  carId     Int
+  url       String
+  label     String?
+  type      String?  // permiso_circulacion, seguro, ficha_tecnica, otro
+  createdAt DateTime @default(now())
+  car       Car      @relation(fields: [carId], references: [id], onDelete: Cascade)
+}
+
+model MaintenanceRecord {
+  id          Int      @id @default(autoincrement())
+  carId       Int
+  type        String   // oil_change, itv, revision, repair, bodywork, other
+  date        DateTime
+  km          Int?
+  description String   @db.Text
+  workshop    String?
+  cost        Float?
+  itvResult   String?  // apto, no_apto, con_defectos
+  itvNextDate DateTime?
+  files       Json     @default("[]")
+  createdAt   DateTime @default(now())
+  car         Car      @relation(fields: [carId], references: [id], onDelete: Cascade)
+}
+
+model Alert {
+  id         Int      @id @default(autoincrement())
+  carId      Int
+  type       String   // itv, insurance, oil, tax, custom
+  dueDate    DateTime
+  message    String   @db.Text
+  resolved   Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  car        Car      @relation(fields: [carId], references: [id], onDelete: Cascade)
+}
+
+model Event {
+  id          Int        @id @default(autoincrement())
+  name        String
+  startDate   DateTime
+  endDate     DateTime?
+  location    String?
+  description String?    @db.Text
+  photos      Json       @default("[]")
+  cars        EventCar[]
+  createdAt   DateTime   @default(now())
+}
+
+model EventCar {
+  id       Int     @id @default(autoincrement())
+  eventId  Int
+  carId    Int
+  kmDriven Int?
+  result   String?
+  event    Event   @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  car      Car     @relation(fields: [carId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, carId])
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  username     String   @unique
+  password     String
+  role         String   @default("viewer") // admin, viewer
+  createdAt    DateTime @default(now())
+}
+
+model CarStatus {
+  id    Int    @id @default(autoincrement())
+  value String @unique
+  label String
+  order Int    @default(0)
+}
+
+model Settings {
+  id         Int @id @default(autoincrement())
+  urgentDays Int @default(7)
+  soonDays   Int @default(30)
+}

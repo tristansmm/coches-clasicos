@@ -1,0 +1,25 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+h1, h2, h3, .font-serif {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.badge-urgent { background: rgba(139, 26, 26, 0.2); color: #ff6b6b; border: 1px solid #8B1A1A; }
+.badge-soon { background: rgba(200, 169, 110, 0.15); color: #C8A96E; border: 1px solid #C8A96E; }
+.badge-ok { background: rgba(76, 175, 80, 0.12); color: #6fcf72; border: 1px solid #4caf50; }
