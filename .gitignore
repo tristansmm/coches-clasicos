@@ -2,10 +2,10 @@ node_modules/
 .env
 .env.local
 build/
-uploads/*
-!uploads/.gitkeep
+server/uploads/*
+!server/uploads/.gitkeep
 *.log
 .DS_Store
 
-# client/dist SÍ se versiona a propósito: Hostinger lo sirve directamente
-# sin necesitar ejecutar un build en el servidor.
+# server/public (frontend compilado) SÍ se versiona a propósito: así
+# Hostinger lo sirve directamente sin necesitar ejecutar un build ahí.

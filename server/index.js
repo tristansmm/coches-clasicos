@@ -20,7 +20,7 @@ const app = express();
 
 app.use(cors({ origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173' }));
 app.use(express.json());
-app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 app.use('/api/auth', authRoutes);
 app.use('/api/cars', carRoutes);
@@ -34,9 +34,10 @@ app.use('/api/settings', settingsRoutes);
 
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 
-// Sirve el frontend ya compilado (client/dist) cuando existe, para desplegar
-// backend + frontend como un único proceso (p. ej. en Hostinger Node.js App Manager)
-const clientDist = path.join(__dirname, '..', 'client', 'dist');
+// Sirve el frontend ya compilado (copiado a server/public/ en el build de despliegue)
+// para que backend + frontend corran como un único proceso autocontenido
+// (p. ej. en Hostinger Node.js App Manager)
+const clientDist = path.join(__dirname, 'public');
 app.use(express.static(clientDist));
 app.get(/^\/(?!api|uploads).*/, (req, res, next) => {
   res.sendFile(path.join(clientDist, 'index.html'), (err) => {
